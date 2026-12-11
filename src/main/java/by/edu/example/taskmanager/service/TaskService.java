@@ -38,6 +38,7 @@ public class TaskService {
         }
 
         log.debug("Creating task: requestedPriority={}", priority);
+        System.out.println("Creating task");
         String normalizedTitle = title.trim();
         String normalizedDescription = description == null ? "" : description.trim();
         TaskPriority effectivePriority = priority == null ? TaskPriority.NORMAL : priority;
