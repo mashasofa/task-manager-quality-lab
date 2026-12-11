@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -48,6 +49,27 @@ class TaskControllerIT {
     void invalidPriorityReturnsBadRequest() {
         ResponseEntity<ApiError> response = restTemplate.getForEntity(
                 "/api/tasks?priority=URGENT", ApiError.class);
+        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+        assertNotNull(response.getBody());
+        assertEquals(400, response.getBody().status());
+    }
+
+    @Test
+    void invalidPriorityReturnsSafeMessageAndKeepsSuppliedRequestId() {
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("X-Request-Id", "demo-req-400");
+        ResponseEntity<ApiError> response = restTemplate.exchange(
+                "/api/tasks?priority=urgent", HttpMethod.GET, new HttpEntity<>(headers), ApiError.class);
+        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+        assertEquals("demo-req-400", response.getHeaders().getFirst("X-Request-Id"));
+        assertNotNull(response.getBody());
+        assertEquals("Недопустимый приоритет задачи", response.getBody().message());
+    }
+
+    @Test
+    void blankTitleReturnsBadRequest() {
+        ResponseEntity<ApiError> response = restTemplate.postForEntity(
+                "/api/tasks", new CreateTaskRequest("   ", "blank"), ApiError.class);
         assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
         assertNotNull(response.getBody());
         assertEquals(400, response.getBody().status());

@@ -48,6 +48,13 @@ class TaskServiceTest {
     }
 
     @Test
+    void createRejectsEmptyTitleCreatedAsNewStringObject() {
+        // new String("") — другой объект, поэтому прежняя проверка title == "" его пропускала.
+        String emptyTitle = new String("");
+        assertThrows(InvalidTaskDataException.class, () -> service.create(emptyTitle, ""));
+    }
+
+    @Test
     void findAllReturnsTasksInIdOrder() {
         Task first = service.create("First", "");
         Task second = service.create("Second", "");

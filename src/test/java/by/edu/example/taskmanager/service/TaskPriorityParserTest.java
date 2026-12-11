@@ -20,6 +20,12 @@ class TaskPriorityParserTest {
     }
 
     @Test
+    void parsesLowerCaseValueIndependentlyOfDefaultLocale() {
+        assertEquals(TaskPriority.LOW, parser.parse("low"));
+        assertEquals(TaskPriority.NORMAL, parser.parse("Normal"));
+    }
+
+    @Test
     void returnsNullWhenParameterIsAbsent() {
         assertNull(parser.parse(null));
     }
@@ -32,5 +38,14 @@ class TaskPriorityParserTest {
         assertNotNull(exception.getCause());
         assertEquals(IllegalArgumentException.class, exception.getCause().getClass());
         assertEquals("URGENT", exception.getSuppliedValue());
+    }
+
+    @Test
+    void doesNotReplaceInvalidValueWithNormal() {
+        InvalidTaskPriorityException exception = assertThrows(
+                InvalidTaskPriorityException.class,
+                () -> parser.parse("urgent"));
+        assertEquals("urgent", exception.getSuppliedValue());
+        assertNotNull(exception.getCause().getMessage());
     }
 }
